@@ -10,11 +10,11 @@ const root = new URL("../../../../../", import.meta.url);
 const base = JSON.parse(readFileSync(new URL("conformance/manifest.valid.json", root), "utf8"));
 const shared = { kind: "desktop-app", shared_window: "chatgpt-single-window-v2" };
 
-function validate(specs: object[], official = false) {
+function validate(specs: object[], official = false, yaml?: string) {
   const dir = mkdtempSync(join(tmpdir(), "sdk-manifest-"));
   try {
-    const path = join(dir, "manifest.json");
-    writeFileSync(path, JSON.stringify({ ...base, runtime_modes: ["desktop"], managed_launch_specs: specs }));
+    const path = join(dir, yaml ? "manifest.yaml" : "manifest.json");
+    writeFileSync(path, yaml ?? JSON.stringify({ ...base, runtime_modes: ["desktop"], managed_launch_specs: specs }));
     const script = official ? "validate-official-manifest.mjs" : "validate-manifest.mjs";
     const result = spawnSync(process.execPath, [fileURLToPath(new URL("node/scripts/" + script, root)), path], { encoding: "utf8" });
     if (result.error) throw result.error;
@@ -49,5 +49,14 @@ test("managed launch specs follow Hub runtime, readiness and command constraints
     const invalid = validate(specs);
     assert.equal(invalid.status, 1, JSON.stringify(specs));
     assert.match(invalid.stderr, /invalid manifest|undeclared managed launch|only one service/);
+  }
+});
+
+test("both manifest checks reject duplicate YAML keys before validating the final value", () => {
+  const yaml = Object.entries(base).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n");
+  for (const official of [false, true]) {
+    const result = validate([], official, `id: another-agent\n${yaml}\n`);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Map keys must be unique/);
   }
 });

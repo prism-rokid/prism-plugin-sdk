@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import Ajv from "ajv/dist/2020.js";
-import { parseDocument } from "yaml";
+import { parse } from "yaml";
 
 const schema = JSON.parse(await readFile(new URL("../../conformance/manifest.schema.json", import.meta.url), "utf8"));
 const validate = new Ajv({ allErrors: true, strict: true }).compile(schema);
@@ -9,7 +9,7 @@ export async function readManifest(path) {
   const text = await readFile(path, "utf8");
   const manifest = path.endsWith(".json")
     ? JSON.parse(text)
-    : parseDocument(text, { uniqueKeys: true }).toJS();
+    : parse(text, { uniqueKeys: true });
   if (!validate(manifest)) {
     throw new Error(`invalid manifest: ${JSON.stringify(validate.errors)}`);
   }
