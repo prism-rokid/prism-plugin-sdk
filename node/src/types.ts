@@ -362,8 +362,8 @@ export interface HistoryStreamEvent {
 
 /**
  * Raw protocol surface every plugin speaks over stdio.
- * Finished mobile/glasses remote-conversation plugins should satisfy the
- * stricter RemoteConversationAdapter contract below.
+ * Mobile/glasses plugins that continue existing conversations should satisfy
+ * the RemoteContinuationAdapter contract below.
  */
 export interface PluginAdapter {
   id(): string;
@@ -438,23 +438,27 @@ export interface SessionController {
 }
 
 /**
- * A finished remote-conversation plugin for mobile/glasses style clients.
+ * A mobile/glasses plugin that browses and continues existing conversations.
  *
  * This is stricter than the raw protocol surface: besides the base adapter
  * methods, it must list sessions, attach to an existing session, and wait for
- * the terminal result of one run.
+ * the terminal result of one run. Creation is a separate capability.
  *
  * Approval handling is also required at the product level whenever the native
  * application has approval semantics; it is represented by ApprovalResolver.
  */
-export type RemoteConversationAdapter =
+export type RemoteContinuationAdapter =
   PluginAdapter &
   RunWaiter & {
     listSessions(): NativeSessionHint[] | Promise<NativeSessionHint[]>;
     attachSession(req: AttachSessionRequest): NativeSession | Promise<NativeSession>;
-    startSessionWithMessage(req: StartSessionWithMessageRequest): StartSessionWithMessageResult | Promise<StartSessionWithMessageResult>;
     readHistoryStream(session: NativeSession, request: HistoryStreamRequest, signal?: AbortSignal): AsyncIterable<HistoryStreamEvent> | Promise<AsyncIterable<HistoryStreamEvent>>;
   } & Partial<ApprovalResolver>;
+
+/** A remote continuation adapter that can also start native conversations. */
+export type RemoteConversationAdapter = RemoteContinuationAdapter & {
+  startSessionWithMessage(req: StartSessionWithMessageRequest): StartSessionWithMessageResult | Promise<StartSessionWithMessageResult>;
+};
 
 // --- Wire-protocol envelope types (internal) ---
 

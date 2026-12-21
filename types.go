@@ -22,8 +22,8 @@ import (
 const ProtocolVersion = "4"
 
 // PluginAdapter is the raw protocol surface every plugin speaks over stdio.
-// Finished mobile/glasses remote-conversation plugins should satisfy the
-// stricter RemoteConversationAdapter contract below.
+// Mobile/glasses plugins that continue existing conversations should satisfy
+// the RemoteContinuationAdapter contract below.
 type PluginAdapter interface {
 	ID() string
 	Probe(ctx context.Context) (Capability, error)
@@ -182,10 +182,20 @@ type ManagedTerminalLauncher interface {
 	OpenManagedTerminal(ctx context.Context, req ManagedTerminalRequest) (ManagedTerminalResult, error)
 }
 
-// RemoteConversationAdapter describes a finished remote-conversation plugin for
-// mobile/glasses style clients. It is stricter than the raw protocol surface:
-// besides the base PluginAdapter, it must support listing sessions, attaching to
-// an existing session, and waiting for the terminal result of one run.
+// RemoteContinuationAdapter supports opening and continuing existing native
+// conversations, including history streams and the terminal outcome of a run.
+// Creating a native conversation or draft is a separate capability.
+type RemoteContinuationAdapter interface {
+	PluginAdapter
+	RunWaiter
+	SessionLister
+	SessionAttacher
+	HistoryStreamer
+}
+
+// RemoteConversationAdapter is the original start-capable adapter interface.
+// Start-capable plugins that serve the current history stream contract should
+// also implement RemoteContinuationAdapter.
 //
 // Approval handling is also required at the product level whenever the native
 // application has approval semantics; it is represented by ApprovalResolver.

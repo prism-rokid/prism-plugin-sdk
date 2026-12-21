@@ -170,6 +170,14 @@ func (a *stubAdapter) VerifyVisibility(context.Context, NativeSession, string) (
 }
 func (a *stubAdapter) Close(context.Context) error { return nil }
 
+// A stream-capable adapter can continue existing sessions without SessionStarter.
+type continuationStub struct {
+	historyStubAdapter
+	RunWaiter
+}
+
+var _ RemoteContinuationAdapter = (*continuationStub)(nil)
+
 type historyStubAdapter struct {
 	stubAdapter
 	session NativeSession

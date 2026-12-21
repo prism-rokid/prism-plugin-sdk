@@ -176,6 +176,32 @@ metadata consumed by the Hub registry. Its display fields are optional for compa
 the shared generator always emits them, using empty strings when a plugin has not configured
 an optional description or icon.
 
+#### Packaged WebView on macOS
+
+To expose a local window for sign-in or recovery, include `webview` in the
+plugin's runtime modes. These manifest settings select it by default.
+
+```yaml
+runtime_modes: [webview]
+default_runtime_mode: webview
+```
+
+Put `WebView.app` at the install archive root alongside the manifest. A package
+with exactly one top-level `.app` can use that bundle's own name. Set
+`CFBundleExecutable` in `Contents/Info.plist` to the filename of the
+executable in `Contents/MacOS`.
+
+A compatible Prism Hub shows **Open WebView** on the plugin card when
+`webview` is selected, even if the adapter is unavailable. The plugin handles
+sign-in and session state.
+
+#### Shared ChatGPT desktop on macOS
+
+For an agent surface inside the Hub-managed ChatGPT window, follow the
+[shared desktop integration guide](docs/shared-chatgpt-desktop.md). It covers
+manifest discovery, local binding, companion compatibility, conversation capabilities, and
+end-to-end verification.
+
 ### Release
 
 Tags of the form `v*` validate all three SDKs, build Go and Node artifacts,
@@ -369,7 +395,7 @@ PluginBridge SDK 提供 Go、TypeScript/Node.js、Python 三种语言开发 Pris
 
 仓库结构：`example/` 是最小可运行的 Go 插件；`node/`、`python/` 分别是各自语言的 SDK（含独立 README 与示例）；`conformance/` 是 manifest 与 release 元数据的严格 JSON Schema 及校验夹具；`actions/validate-official-manifest` 是供插件发布流程复用的官方 manifest 校验 Action。
 
-manifest 契约、Node 模块格式、发布流程（OIDC trusted publishing）等技术细节见上方英文部分的 [About this SDK](#about-this-sdk)。
+manifest 契约、Node 模块格式、发布流程（OIDC trusted publishing）等技术细节见上方英文部分的 [About this SDK](#about-this-sdk)。macOS 插件的本地登录或恢复入口见 [WebView 打包约定](#packaged-webview-on-macos)。与 Codex 共用 ChatGPT 托管窗口的 Agent 见 [共享桌面接入规则](docs/shared-chatgpt-desktop.md)。
 
 ## 本地问题分析与贡献 Skill
 
