@@ -387,7 +387,7 @@ class PluginAdapter(ABC):
     """Raw protocol surface every plugin speaks over stdio.
 
     Finished mobile/glasses remote-conversation plugins should satisfy the
-    stricter RemoteConversationAdapter contract below.
+    RemoteContinuationAdapter contract below.
     """
 
     @abstractmethod
@@ -493,12 +493,12 @@ class ManagedTerminalLauncher(ABC):
     def open_managed_terminal(self, req: ManagedTerminalRequest) -> ManagedTerminalResult: ...
 
 
-class RemoteConversationAdapter(PluginAdapter, RunWaiter):
-    """A finished remote-conversation plugin for mobile/glasses style clients.
+class RemoteContinuationAdapter(PluginAdapter, RunWaiter):
+    """A mobile/glasses plugin that browses and continues existing conversations.
 
     This is stricter than the raw protocol surface: besides the base adapter
     methods, it must list sessions, attach to an existing session, and wait for
-    the terminal result of one run.
+    the terminal result of one run. Creation is a separate capability.
 
     Approval handling is also required at the product level whenever the native
     application has approval semantics; it is represented by ApprovalResolver.
@@ -511,10 +511,14 @@ class RemoteConversationAdapter(PluginAdapter, RunWaiter):
     def attach_session(self, req: AttachSessionRequest) -> NativeSession: ...
 
     @abstractmethod
-    def start_session_with_message(self, req: StartSessionWithMessageRequest) -> StartSessionWithMessageResult: ...
+    def read_history_stream(self, session: NativeSession, request: HistoryStreamRequest, stop_event=None): ...
+
+
+class RemoteConversationAdapter(RemoteContinuationAdapter):
+    """A remote continuation adapter that can also start native conversations."""
 
     @abstractmethod
-    def read_history_stream(self, session: NativeSession, request: HistoryStreamRequest, stop_event=None): ...
+    def start_session_with_message(self, req: StartSessionWithMessageRequest) -> StartSessionWithMessageResult: ...
 
     @abstractmethod
     def read_history(self, session: NativeSession, limit: int): ...

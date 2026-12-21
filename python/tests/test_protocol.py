@@ -9,6 +9,8 @@ from pathlib import Path
 
 from pluginbridge import (
     PluginAdapter,
+    RemoteContinuationAdapter,
+    RemoteConversationAdapter,
     ApprovalResolver,
     ApprovalResolutionRequest,
     AttachSessionRequest,
@@ -85,6 +87,18 @@ class StubAdapter(PluginAdapter, ApprovalResolver):
 
     def close(self) -> None:
         pass
+
+
+def test_remote_continuation_does_not_require_new_sessions():
+    class Continuation(StubAdapter, RemoteContinuationAdapter):
+        def wait_for_run(self, session, run_id):
+            raise NotImplementedError
+
+        def read_history_stream(self, session, request, stop_event=None):
+            yield from ()
+
+    assert isinstance(Continuation(), RemoteContinuationAdapter)
+    assert "start_session_with_message" in RemoteConversationAdapter.__abstractmethods__
 
 
 class ControlStatusAdapter(StubAdapter, StatusReader, SessionController):

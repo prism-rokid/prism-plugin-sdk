@@ -44,6 +44,7 @@ export type {
   RpcRequest,
   RpcResponse,
   RemoteConversationAdapter,
+  RemoteContinuationAdapter,
   RunStatus,
   RunWaiter,
   SendReceipt,
